@@ -1,0 +1,10 @@
+[project]
+name = "pku-electricity"
+version = "0.1.0"
+description = "Query PKU dormitory electricity balance via IAAA authentication"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "cryptography>=51.0.0",
+    "requests>=2.34.2",
+]
