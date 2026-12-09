@@ -36,6 +36,10 @@ def encrypt_password(session, password):
   if not result.get("success") or not result.get("key"):
     raise RuntimeError("Failed to retrieve IAAA RSA public key")
 
+  key_version = result.get("version")
+  if not isinstance(key_version, str) or not key_version:
+    raise RuntimeError("IAAA RSA public key is missing its version")
+
   public_key = serialization.load_pem_public_key(
       result["key"].encode("utf-8")
   )
@@ -45,7 +49,7 @@ def encrypt_password(session, password):
       padding.PKCS1v15(),
   )
 
-  return base64.b64encode(ciphertext).decode("ascii")
+  return base64.b64encode(ciphertext).decode("ascii"), key_version
 
 
 def login(username, password, cookie_file):
@@ -79,7 +83,7 @@ def login(username, password, cookie_file):
   response.raise_for_status()
 
   # 3. Obtain authentication token.
-  enc_password = encrypt_password(session, password)
+  enc_password, key_version = encrypt_password(session, password)
 
   response = session.post(
       f"{IAAA_URL}/oauthlogin.do",
@@ -88,6 +92,7 @@ def login(username, password, cookie_file):
           "redirUrl": CALLBACK_URL,
           "userName": username,
           "password": enc_password,
+          "keyVersion": key_version,
           "randCode": "",
           "smsCode": "",
           "otpCode": "",
